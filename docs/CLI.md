@@ -104,31 +104,48 @@ source packaging/completions/klicky.bash
 Try `klicky au<Tab>` and `klicky service autostart <Tab>`. The preview ends with
 the session.
 
-To load it in new sessions, copy it to the per-user directory of the
-[bash-completion](https://github.com/scop/bash-completion) package. That package
-must already be installed and active in your shell:
+To keep it, copy it to your user completion directory:
 
 ```bash
-mkdir -p ~/.local/share/bash-completion/completions
-cp packaging/completions/klicky.bash ~/.local/share/bash-completion/completions/klicky
+completions="${BASH_COMPLETION_USER_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion}/completions"
+mkdir -p "$completions"
+cp packaging/completions/klicky.bash "$completions/klicky"
 ```
 
-If you set `XDG_DATA_HOME`, use `$XDG_DATA_HOME/bash-completion/completions` instead.
+What happens next depends on your Bash:
+
+- With [bash-completion](https://github.com/scop/bash-completion) 2 active, new
+  sessions load the file when you first complete `klicky`. If
+  `BASH_COMPLETION_USER_DIR` lists several directories separated by colons, copy the
+  file into the `completions` folder of one of them.
+- Bash 3.2, which macOS provides as `/bin/bash`, cannot use bash-completion 2. Load
+  the copy yourself by adding this line to `~/.bash_profile` on macOS, or `~/.bashrc`
+  on Linux. Use your own path if you changed the directory above. This also works
+  without bash-completion:
+
+  ```bash
+  source ~/.local/share/bash-completion/completions/klicky
+  ```
 
 Completion covers Unix commands and flags without running Klicky, reading audio
-devices or accessing the network. `validate-pack` suggests directories only. Enter
-pack names, volumes and device IDs yourself. Windows is not covered.
+devices or accessing the network. `validate-pack` suggests directories, never files.
+Typed text is not evaluated, so a path that starts with a variable such as `$HOME`
+gets no suggestions; `~/` works. Enter pack names, volumes and device IDs yourself.
+Windows is not covered.
 
-The file also supports Bash 3.2, the version macOS provides as `/bin/bash`. Bash
-3.2 adds a space after a suggested directory. Delete the space to continue into a
-subdirectory.
+Bash 3.2 adds a space after a suggested directory. Delete the space to continue into
+a subdirectory.
 
-To remove the installed copy, run
-`rm ~/.local/share/bash-completion/completions/klicky` (adjust for `XDG_DATA_HOME`
-if set), then start a new Bash session. No application or shell-startup file is
-changed. Refresh the copy after upgrading Klicky. Contributors changing
-`src/cli.rs`, `AudioCommand` in `src/audio.rs` or the quiet commands in
-`src/quiet/control.rs` should update the static command tree and check:
+To remove it, delete the `source` line if you added one, then remove the copy and
+start a new Bash session:
+
+```bash
+rm "${BASH_COMPLETION_USER_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion}/completions/klicky"
+```
+
+Klicky does not change shell-startup files. Refresh the copy after upgrading Klicky.
+Contributors changing `src/cli.rs`, `AudioCommand` in `src/audio.rs` or the quiet
+commands in `src/quiet/control.rs` should update the static command tree and check:
 
 ```bash
 bash -n packaging/completions/klicky.bash

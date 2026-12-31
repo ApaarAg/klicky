@@ -236,7 +236,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: python3 -B -m unittest scripts/test_polybar_module.py
       - name: Check Bash completions
-        if: matrix.os != 'windows-latest'
+        if: matrix.os == 'ubuntu-latest' || needs.scope.outputs.native == 'true'
         env:
           KLICKY_TEST_BASH: /bin/bash
         run: python3 -B -m unittest scripts/test_bash_completions.py
