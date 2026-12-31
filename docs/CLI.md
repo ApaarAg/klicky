@@ -91,6 +91,50 @@ complete -C 'klicky audio select --backend '
 complete -C 'klicky service autostart '
 ```
 
+## Bash completions
+
+**Unreleased.** The Bash completion file is available only from a Klicky source
+checkout. Packages and installers do not include it. To preview it in the current
+Bash session, run this from the checkout root:
+
+```bash
+source packaging/completions/klicky.bash
+```
+
+Try `klicky au<Tab>` and `klicky service autostart <Tab>`. The preview ends with
+the session.
+
+To load it in new sessions, copy it to the per-user directory of the
+[bash-completion](https://github.com/scop/bash-completion) package. That package
+must already be installed and active in your shell:
+
+```bash
+mkdir -p ~/.local/share/bash-completion/completions
+cp packaging/completions/klicky.bash ~/.local/share/bash-completion/completions/klicky
+```
+
+If you set `XDG_DATA_HOME`, use `$XDG_DATA_HOME/bash-completion/completions` instead.
+
+Completion covers Unix commands and flags without running Klicky, reading audio
+devices or accessing the network. `validate-pack` suggests directories only. Enter
+pack names, volumes and device IDs yourself. Windows is not covered.
+
+The file also supports Bash 3.2, the version macOS provides as `/bin/bash`. Bash
+3.2 adds a space after a suggested directory. Delete the space to continue into a
+subdirectory.
+
+To remove the installed copy, run
+`rm ~/.local/share/bash-completion/completions/klicky` (adjust for `XDG_DATA_HOME`
+if set), then start a new Bash session. No application or shell-startup file is
+changed. Refresh the copy after upgrading Klicky. Contributors changing
+`src/cli.rs`, `AudioCommand` in `src/audio.rs` or the quiet commands in
+`src/quiet/control.rs` should update the static command tree and check:
+
+```bash
+bash -n packaging/completions/klicky.bash
+python3 -B -m unittest scripts/test_bash_completions.py
+```
+
 ## Which build do you have?
 
 The examples describe [v0.9.0](https://github.com/Muneer320/klicky/releases/tag/v0.9.0). Run `klicky --version` to check your installed build, and `klicky help COMMAND` to check its options. Older releases can expose fewer commands. [Release notes](https://github.com/Muneer320/klicky/releases/tag/v0.9.0) record the platform qualification and remaining limits.

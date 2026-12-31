@@ -8,6 +8,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Add opt-in static Bash completions for Linux/macOS commands, with per-command flags, directory-only `validate-pack` suggestions and manual installation/removal instructions ([#545](https://github.com/Muneer320/klicky/issues/545)).
+
 - Show assignment durations in the contributor tracker and refresh twice daily ([#523](https://github.com/Muneer320/klicky/issues/523)).
 - Document the published WinGet package and add its Windows install, upgrade and removal commands to the website ([#93](https://github.com/Muneer320/klicky/issues/93)).
 
