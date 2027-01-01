@@ -115,7 +115,7 @@ _klicky_directories() {
     done < <(
         shopt -u dotglob failglob nocaseglob nullglob
         # Bash 5.2 otherwise leaves out `./` and `../` after a typed dot.
-        shopt -u globskipdots 2>/dev/null
+        shopt -u globskipdots 2>/dev/null || :
         set +f
         unset GLOBIGNORE
         printf '%s\0' "$prefix"*/
