@@ -35,7 +35,7 @@ ROOT_COMMANDS = ("quiet paths audio update start stop list validate-pack switch 
 
 # Every name starts with a unique letter. The command substitutions only create a file.
 LITERAL_NAMES = ("a$(>ran)", "b`>ran`", "c$HOME", 'd"quote', "e'quote", "f\\slash",
-                 "g;semi&amp", "h*star?", "i!bang", "j {brace}", "k#~")
+                 "g;semi&amp", "h*star?", "i!bang", "j {brace}", "k#~", "l\u2003space")
 
 
 @unittest.skipUnless(os.environ.get("KLICKY_TEST_BASH") or (pty and BASH),
@@ -218,9 +218,12 @@ class BashCompletionTest(unittest.TestCase):
             ("nested/", "nested/inner/"), ("./pack", "./pack one/"), ("-- -d", "-dash/"),
             ("a:", "a:b/"), ("a:b/", "a:b/child/"), ("a\\:b/", "a:b/child/"),
             ("'a:b/", "a:b/child/"), ("~/ti", f"{self.home}/tilde-pack/"),
+            ("literal/l\u2003s", "literal/l\u2003space/"), ("..", "../"),
+            ("nested/..", "nested/../"),
         ):
             with self.subTest(typed=typed):
                 self.assertEqual(self.arguments(f"validate-pack {typed}", "\t")[-1], expected)
+        self.check("validate-pack .", "./", "../")
         self.check("validate-pack nested pa")
         self.check("validate-pack --bounded nested pa")
         self.check("validate-pack pack-")

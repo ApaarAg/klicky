@@ -42,7 +42,7 @@ _klicky_parse() {
             inside='' tail=1 word=''
         fi
         character=${COMP_LINE:index:1}
-        if [[ ! $character || ( ! $quote && $character == [[:space:]] ) ]]; then
+        if [[ ! $character || ( ! $quote && ( $character == ' ' || $character == $'\t' || $character == $'\n' ) ) ]]; then
             # An accepted suggestion separates an option after the cursor. Other
             # text there is the rest of the word being completed.
             [[ $inside && ( ! $tail || $word == -* ) ]] && words+=("$word")
@@ -114,6 +114,8 @@ _klicky_directories() {
         _klicky_add "$directory"
     done < <(
         shopt -u dotglob failglob nocaseglob nullglob
+        # Bash 5.2 otherwise leaves out `./` and `../` after a typed dot.
+        shopt -u globskipdots 2>/dev/null
         set +f
         unset GLOBIGNORE
         printf '%s\0' "$prefix"*/
